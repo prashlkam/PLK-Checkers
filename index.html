@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plk Checkers | Premium Board Game & AI</title>
+  <meta name="description" content="Experience a professional, high-fidelity Plk Checkers board game with tactical AI opponents, particle effect captures, custom wood and neon themes, sound synthesis, and undo/redo histories.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Header Section -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon"></div>
+      <h1>Plk Checkers</h1>
+    </div>
+    <div class="header-actions">
+      <button id="btn-rules" title="Game Rules">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        Rules
+      </button>
+      <button id="btn-settings-nav" title="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        Settings
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Game Section -->
+  <main class="main-container">
+    
+    <!-- Left panel: Board Game board -->
+    <div class="board-container">
+      <div class="board-outer">
+        <!-- Coordinate Labels X (Files) -->
+        <div class="board-coords-x">
+          <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span>
+        </div>
+        <!-- Coordinate Labels Y (Ranks) -->
+        <div class="board-coords-y">
+          <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+        </div>
+        <!-- Play grid -->
+        <div id="checkers-board" class="board-grid theme-classic"></div>
+        <!-- Explosion Particles Overlay -->
+        <canvas id="particle-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Right panel: Dashboard details and histories -->
+    <section class="sidebar">
+      
+      <!-- Profile Stats panel -->
+      <div class="glass-panel profile-panel" id="profile-stats-card">
+        <div class="profile-header">
+          <div class="profile-user-info">
+            <span class="profile-avatar-icon">👤</span>
+            <div style="display: flex; flex-direction: column;">
+              <span class="profile-username" id="user-display-name">Guest Player</span>
+              <span class="profile-status" id="user-display-status">Offline Stats</span>
+            </div>
+          </div>
+          <button id="btn-logout" class="logout-btn" title="Sign Out">Logout</button>
+        </div>
+        <div class="profile-stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Matches</span>
+            <span class="stat-number" id="stats-matches">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Wins</span>
+            <span class="stat-number" id="stats-wins" style="color: var(--p1-red);">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Losses</span>
+            <span class="stat-number" id="stats-losses" style="color: var(--text-secondary);">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Win Rate</span>
+            <span class="stat-number" id="stats-ratio">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score/Turn panel -->
+      <div class="glass-panel info-panel">
+        <div class="scoreboard">
+          <div id="card-red" class="player-card red-card active-turn red-turn">
+            <div class="player-avatar">🔴</div>
+            <span class="player-name" id="name-red">Red Player</span>
+            <div class="player-score" id="score-red">12 <span>left</span></div>
+          </div>
+          <div id="card-silver" class="player-card silver-card">
+            <div class="player-avatar">⚪</div>
+            <span class="player-name" id="name-silver">Silver Player</span>
+            <div class="player-score" id="score-silver">12 <span>left</span></div>
+          </div>
+        </div>
+        
+        <div class="timer-box">
+          <span>Match Duration</span>
+          <span class="timer-value" id="game-timer">00:00</span>
+        </div>
+      </div>
+
+      <!-- Action logs -->
+      <div class="glass-panel history-panel">
+        <div class="panel-title">
+          <span>Move Log</span>
+          <span id="log-count" style="font-size: 11px; font-weight: 500; color: var(--text-muted);">0 moves</span>
+        </div>
+        <div id="move-history-container" class="move-list">
+          <!-- Populated dynamically: <div class="move-item"><span class="move-number">1.</span><span class="move-p1">C3-D4</span><span class="move-p2">F6-E5</span></div> -->
+        </div>
+      </div>
+
+      <!-- History undo-redo buttons -->
+      <div class="game-controls">
+        <button id="btn-undo" title="Undo Last Move" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7v6h6"></path>
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+          </svg>
+          Undo
+        </button>
+        <button id="btn-redo" title="Redo Last Move" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 7v6h-6"></path>
+            <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path>
+          </svg>
+          Redo
+        </button>
+        <button id="btn-restart" class="primary" style="grid-column: span 2;" title="Restart Match">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+          </svg>
+          Reset Game
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Rules modal overlay -->
+  <div class="modal-overlay" id="modal-rules">
+    <div class="glass-panel modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Checkers Rules</h2>
+        <button class="modal-close" id="btn-rules-close">✕</button>
+      </div>
+      <ul class="rules-list">
+        <li><strong>Setup:</strong> The game is played on an 8x8 dark-and-light grid. Pieces are placed on the dark squares of the 3 rows closest to each player.</li>
+        <li><strong>Red Moves First:</strong> Player Red starts the game. Players alternate turns.</li>
+        <li><strong>Regular Movement:</strong> Normal pieces can only move diagonally forward 1 step into an empty dark square.</li>
+        <li><strong>Enforced Jumps:</strong> If a jump is available to capture an opponent piece, it <em>must</em> be performed. You jump over an adjacent opponent piece diagonally into an empty cell directly behind it. The jumped piece is captured and removed.</li>
+        <li><strong>Double Jumps:</strong> After completing a jump, if the same piece has another jump available, it must continue jumping in the same turn.</li>
+        <li><strong>Crowning:</strong> When a piece reaches the opponent's back row, it is crowned a <strong>King</strong>. Kings have a crown icon.</li>
+        <li><strong>King Power:</strong> Kings can move and jump diagonally both <em>forward and backward</em>.</li>
+        <li><strong>Victory:</strong> Win the game by capturing all opponent pieces, or by blocking them so they have no valid moves remaining.</li>
+      </ul>
+      <button class="primary" id="btn-rules-ok" style="justify-content: center;">Got It!</button>
+    </div>
+  </div>
+
+  <!-- Settings modal overlay -->
+  <div class="modal-overlay" id="modal-settings">
+    <div class="glass-panel modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Match Settings</h2>
+        <button class="modal-close" id="btn-settings-close">✕</button>
+      </div>
+      
+      <!-- Opponent Setup -->
+      <div class="setting-group">
+        <span class="setting-label">Opponent Mode</span>
+        <div class="toggle-group" id="opponent-mode-toggle">
+          <button class="toggle-btn active" id="opt-mode-ai">VS AI</button>
+          <button class="toggle-btn" id="opt-mode-local">Local PvP</button>
+        </div>
+      </div>
+
+      <!-- Difficulty Setup -->
+      <div class="setting-group" id="difficulty-group">
+        <span class="setting-label">AI Difficulty</span>
+        <div class="difficulty-grid">
+          <button class="difficulty-btn" id="opt-diff-easy">Easy</button>
+          <button class="difficulty-btn active" id="opt-diff-medium">Medium</button>
+          <button class="difficulty-btn" id="opt-diff-hard">Hard</button>
+        </div>
+      </div>
+
+      <!-- Mandatory jumps toggle -->
+      <div class="setting-group">
+        <span class="setting-label">Mandatory Jumps</span>
+        <div class="toggle-group" id="mandatory-jumps-toggle">
+          <button class="toggle-btn active" id="opt-jump-yes">Enforced</button>
+          <button class="toggle-btn" id="opt-jump-no">Optional</button>
+        </div>
+      </div>
+
+      <!-- Board Themes -->
+      <div class="setting-group">
+        <span class="setting-label">Board Design Theme</span>
+        <div class="theme-selector">
+          <div class="theme-option active" id="theme-classic" data-theme="theme-classic">
+            <div class="theme-preview" style="--b-l:#cbd5e1; --b-d:#1e293b;">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="theme-text">Slate Classic</span>
+          </div>
+          <div class="theme-option" id="theme-wood" data-theme="theme-wood">
+            <div class="theme-preview" style="--b-l:#d7b594; --b-d:#2c1a11;">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="theme-text">Rustic Wood</span>
+          </div>
+          <div class="theme-option" id="theme-neon" data-theme="theme-neon">
+            <div class="theme-preview" style="--b-l:#1f2937; --b-d:#111827;">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="theme-text">Cyber Grid</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sound Toggle -->
+      <div class="setting-group">
+        <span class="setting-label">Sound Effects</span>
+        <div class="toggle-group" id="sound-toggle">
+          <button class="toggle-btn active" id="opt-sound-on">On</button>
+          <button class="toggle-btn" id="opt-sound-off">Mute</button>
+        </div>
+      </div>
+
+      <button class="primary" id="btn-settings-save" style="justify-content: center;">Apply & Restart</button>
+    </div>
+  </div>
+
+  <!-- Game Over modal overlay -->
+  <div class="modal-overlay" id="modal-gameover">
+    <div class="glass-panel modal-content game-over-panel">
+      <div class="game-over-icon" id="gameover-icon">🏆</div>
+      <h2 class="game-over-title" id="gameover-title">Red Wins!</h2>
+      <div class="game-over-desc" id="gameover-summary">All silver pieces have been captured.</div>
+      <div class="timer-box" style="width:100%; margin-top: 10px;">
+        <span style="font-size: 13px; color: var(--text-secondary)">Total Time / Moves:</span>
+        <span class="timer-value" id="gameover-stats">04:32 / 24 moves</span>
+      </div>
+      <button class="primary" id="btn-gameover-restart" style="justify-content: center; width: 100%; margin-top: 10px;">
+        Play Another Match
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer Section -->
+  <footer>
+    <div>Plk Checkers &copy; 2026</div>
+    <div class="footer-links">
+      <a class="footer-link" id="footer-rules">Rules</a>
+      <a class="footer-link" id="footer-settings">Settings</a>
+    </div>
+  </footer>
+
+  <!-- Authentication (Register / Login) Overlay -->
+  <div class="modal-overlay active" id="modal-auth">
+    <div class="glass-panel modal-content auth-container">
+      <div class="auth-header">
+        <div class="logo-icon auth-logo"></div>
+        <h2 class="modal-title">Tactical Checkers</h2>
+        <p class="auth-subtitle">Sign in to track wins and sync records</p>
+      </div>
+      
+      <!-- Tab Switcher -->
+      <div class="toggle-group auth-tabs">
+        <button class="toggle-btn active" id="tab-login">Sign In</button>
+        <button class="toggle-btn" id="tab-register">Register</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="form-login" class="auth-form">
+        <div class="setting-group">
+          <label class="setting-label" for="login-username">Username</label>
+          <input type="text" id="login-username" class="auth-input" placeholder="Enter username" required autocomplete="username">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label" for="login-password">Password</label>
+          <input type="password" id="login-password" class="auth-input" placeholder="Enter password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="primary auth-submit-btn">Sign In</button>
+      </form>
+
+      <!-- Register Form (hidden initially) -->
+      <form id="form-register" class="auth-form" style="display: none;">
+        <div class="setting-group">
+          <label class="setting-label" for="reg-username">Username</label>
+          <input type="text" id="reg-username" class="auth-input" placeholder="Choose username" required autocomplete="username">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label" for="reg-password">Password</label>
+          <input type="password" id="reg-password" class="auth-input" placeholder="Create password" required autocomplete="new-password">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label" for="reg-password-confirm">Confirm Password</label>
+          <input type="password" id="reg-password-confirm" class="auth-input" placeholder="Repeat password" required autocomplete="new-password">
+        </div>
+        <button type="submit" class="primary auth-submit-btn">Create Account</button>
+      </form>
+
+      <div id="auth-error-msg" class="auth-error-container" style="display: none;"></div>
+
+      <div class="auth-guest-divider">
+        <span>or</span>
+      </div>
+      <button id="btn-guest-play" class="guest-btn">Play as Guest</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
